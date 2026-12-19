@@ -1,0 +1,5 @@
+pymongo==4.11.3
+neo4j==5.28.1
+cassandra-driver==3.29.2
+redis==5.2.1
+pyasyncore==1.0.5; python_version >= "3.12"

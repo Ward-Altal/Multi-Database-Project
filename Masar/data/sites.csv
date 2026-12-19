@@ -1,0 +1,13 @@
+id,name,type,lat,lon,city_id
+s1,Church of the Nativity,Religious,31.7040,35.2074,c1
+s2,Herodion,Archaeological,31.6656,35.2412,c1
+s3,Solomon's Pools,Historical,31.6773,35.1830,c1
+s4,Battir Terraces,Cultural Landscape,31.7260,35.1371,c1
+s5,Mar Saba Monastery,Religious,31.7048,35.3314,c1
+s6,Hebron Old City,Historical,31.5262,35.1107,c2
+s7,Ibrahimi Mosque,Religious,31.5246,35.1103,c2
+s8,Tell es-Sultan,Archaeological,31.8707,35.4440,c3
+s9,Hisham's Palace,Archaeological,31.8836,35.4428,c3
+s10,Nablus Old City,Historical,32.2211,35.2594,c4
+s11,Jacob's Well,Religious,32.2133,35.2736,c4
+s12,Sebastia,Archaeological,32.2763,35.1938,c4

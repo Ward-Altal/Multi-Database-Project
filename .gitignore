@@ -1,0 +1,9 @@
+# Portable database servers, Java, Python, and local database state
+/LocalRuntime/
+
+# Python development and local configuration
+__pycache__/
+*.pyc
+.venv/
+.env
+*.log

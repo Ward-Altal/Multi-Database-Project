@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Masar · Palestine Heritage</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="logo" href="#site/s02"
+          ><span>✥</span> Masar <b lang="ar">مسار</b></a
+        >
+        <nav>
+          <a href="#site/s02">Explore</a><a href="#bookings">My bookings</a
+          ><a href="#analytics">Analytics</a>
+        </nav>
+        <div id="account"></div>
+      </div>
+    </header>
+    <main class="wrap" id="page">Loading Masar…</main>
+    <footer class="wrap">
+      <span id="mode"></span
+      ><span>Palestine heritage tourism &nbsp; / &nbsp; Sample data</span>
+    </footer>
+    <dialog>
+      <button
+        class="close"
+        onclick="this.parentElement.close()"
+        aria-label="Close"
+      >
+        ×
+      </button>
+      <div id="panel"></div>
+    </dialog>
+    <div role="status" id="notice" hidden></div>
+    <script src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,35 @@
+# Use as an overlay with an independent project name. See README.
+x-extra: &extra
+  image: cassandra:4.1
+  environment:
+    CASSANDRA_CLUSTER_NAME: Masar
+    CASSANDRA_SEEDS: cass
+    MAX_HEAP_SIZE: 512M
+    HEAP_NEWSIZE: 128M
+  healthcheck:
+    test: ["CMD-SHELL", "cqlsh -e 'DESCRIBE KEYSPACES'"]
+    interval: 15s
+    timeout: 12s
+    retries: 30
+services:
+  cass2:
+    <<: *extra
+    volumes: [cass2_data:/var/lib/cassandra]
+    depends_on:
+      cass: {condition: service_healthy}
+  cass3:
+    <<: *extra
+    volumes: [cass3_data:/var/lib/cassandra]
+    depends_on:
+      cass2: {condition: service_healthy}
+  app:
+    environment:
+      CASSANDRA_HOSTS: cass,cass2,cass3
+      CASSANDRA_RF: "3"
+      CASSANDRA_CL: QUORUM
+    depends_on:
+      cass2: {condition: service_healthy}
+      cass3: {condition: service_healthy}
+volumes:
+  cass2_data:
+  cass3_data:

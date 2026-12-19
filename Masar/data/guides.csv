@@ -1,0 +1,6 @@
+id,name,languages,rating,city_id
+g1,Khaled Mansour,Arabic;English,4.8,c1
+g2,Rana Haddad,Arabic;English;French,4.6,c1
+g3,Omar Jaber,Arabic;English;German,4.7,c2
+g4,Layla Nasser,Arabic;English,4.9,c4
+g5,Yousef Barghouti,Arabic;English;Spanish,4.5,c3

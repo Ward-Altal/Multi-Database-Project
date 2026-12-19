@@ -1,0 +1,7 @@
+visitor_id,guide_id,date,status
+v1,g1,2026-03-12,completed
+v2,g1,2026-04-05,completed
+v3,g2,2026-05-14,completed
+v4,g3,2026-06-01,completed
+v5,g4,2026-06-25,completed
+v6,g4,2026-07-14,confirmed
