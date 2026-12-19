@@ -9,7 +9,7 @@
 
 ## Before class
 
-Start the databases at least five minutes early. Choose **Start Live.cmd** or **Start Cluster.cmd** in Finale. Use only one at a time. Wait for the browser to open. Confirm that Behind the page says **4 live databases**. Leave this window open and switch to the PDF. Use Rehearsal.cmd for practice without changing persistent data. The figures below refer to a fresh seed. If the class has already used the live app, announce the current count and predict an increase of one.
+Start the databases at least five minutes early. Choose **Start Live.cmd** or **Start Cluster.cmd** in the repository root. Allow extra time to download dependencies on the first run. Use only one at a time. Wait for the browser to open. Confirm that Behind the page says **4 live databases**. Leave this window open and switch to the PDF. Use Rehearsal.cmd for practice without changing persistent data. The figures below refer to a fresh seed. If the class has already used the live app, announce the current count and predict an increase of one.
 
 ## 0:00–5:00 · Slides 1–5
 

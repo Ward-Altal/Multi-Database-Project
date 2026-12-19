@@ -1,8 +1,12 @@
 """Local classroom launcher, with private ports and child processes."""
 
+import json
 import shutil, os, socket, subprocess, sys, time, webbrowser
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import build_opener, ProxyHandler
+
+# Even on a campus network, loopback checks must stay local.
+urlopen = build_opener(ProxyHandler({})).open
 
 ROOT = Path(__file__).resolve().parent
 R = ROOT.parent / "LocalRuntime"
@@ -59,6 +63,10 @@ def main():
         PYTHONUTF8="1",
         PYTHONDONTWRITEBYTECODE="1",
     )
+    # The portable Java build includes the Microsoft runtime DLLs used by mongod.
+    # Change PATH only for this launcher and its children.
+    j17 = next(R.glob("jdk-17*/bin/java.exe"))
+    os.environ["PATH"] = str(j17.parent) + os.pathsep + os.environ["PATH"]
     (STATE / "mongo").mkdir(exist_ok=True)
     launch(
         "mongo",
@@ -89,7 +97,7 @@ dbms.security.auth_enabled=false
     os.environ["NEO4J_HOME"] = str(neo)
     launch(
         "neo",
-        next(R.glob("jdk-17*/bin/java.exe")),
+        j17,
         "-Xmx384m",
         "-XX:ActiveProcessorCount=3",
         "-cp",
@@ -179,10 +187,10 @@ dbms.security.auth_enabled=false
     wait(["web"])
     url = "http://127.0.0.1:8787/"
     with urlopen(url + "health", timeout=180) as r:
+        if not json.load(r).get("live"):
+            raise RuntimeError("The server did not report live mode.")
         print("Masar is ready at", url, flush=True)
     if "--check" in sys.argv:
-        import json
-
         print(json.load(urlopen(url + "api/site/s02"))["metrics"], flush=True)
         if cluster and "--outage-test" in sys.argv:
             children["node3"].terminate()
@@ -194,7 +202,8 @@ dbms.security.auth_enabled=false
                 flush=True,
             )
         return
-    webbrowser.open(url)
+    if not webbrowser.open(url):
+        print("Open this address in your browser:", url)
     input("Keep this window open. Press ENTER here to stop Masar and its databases.\n")
 
 
@@ -203,7 +212,13 @@ if __name__ == "__main__":
         main()
     except KeyboardInterrupt:
         pass
+    except Exception as exc:
+        print(f"Could not start Masar: {exc}", file=sys.stderr)
+        print(f"See the service logs in {STATE}", file=sys.stderr)
+        sys.exit(1)
     finally:
+        if children:
+            print("Stopping local services. Please wait...", flush=True)
         for name, process in reversed(list(children.items())):
             if process.poll() is None:
                 if name == "mongo":
@@ -219,3 +234,4 @@ if __name__ == "__main__":
                     process.wait(timeout=2)
                 except subprocess.TimeoutExpired:
                     process.terminate()
+                    process.wait(timeout=15)

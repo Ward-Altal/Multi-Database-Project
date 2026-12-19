@@ -1,2 +1,4 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# Keep Windows command scripts readable by cmd.exe in ZIP downloads.
+*.cmd text eol=crlf

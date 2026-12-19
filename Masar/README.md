@@ -4,9 +4,9 @@ A Palestinian heritage tourism prototype for a four-person NoSQL course project.
 
 ## Run it
 
-**Windows classroom copy.** In the supplied Finale folder, double-click **Start Live.cmd**. Allow a minute or two and keep the terminal open. The browser opens [Masar](http://127.0.0.1:8787). Press Enter in that terminal to stop the demo before switching modes. This option requires the adjacent LocalRuntime folder on the classroom PC. The portable runtimes and database files stay outside Git.
+**Windows 10 or 11 x64.** Download the repository ZIP, extract the entire folder and double-click **Start Live.cmd** in the repository root. First launch downloads about 895 MB and checks every archive. Keep the terminal open until you finish the demo. The launcher opens [Masar](http://127.0.0.1:8787) after all four databases are ready. Press Enter in the terminal to stop. See [Windows setup and troubleshooting](WINDOWS.md).
 
-**From the repository on another machine.** Install Git and Docker with Compose v2 and Linux container support. Allow about 6 GB for Docker, more for the cluster. To extract the offline Git attachment, run `git clone Masar.bundle Masar` and then `cd Masar`. If you already have the source, open the directory containing compose.yaml. Run the following commands there.
+**Docker alternative.** Install Docker with Compose v2 and Linux container support. Allow about 6 GB for Docker, more for the cluster. Open the Masar directory containing compose.yaml and run the following commands there.
 
 ```sh
 docker compose up --build -d
@@ -16,7 +16,7 @@ docker compose logs -f app
 
 The first run downloads images, waits for health checks and loads the sample. When the log says Masar is ready, open [localhost port 8080](http://127.0.0.1:8080). Ctrl+C exits the log viewer. Run `docker compose down` to stop. Named volumes preserve records. Use a different Compose project name with `-p` for a fresh dataset. Stop the previous project first to free port 8080.
 
-**No installations for a rehearsal with Python 3.11 or 3.12.** Run `python app.py --rehearse --open` or double-click Rehearsal.cmd in the classroom copy. The latter uses port 8788. This mode holds sample data in memory, simulates reads and resets on exit. Its banner identifies the simulation. Use live mode for assessment.
+**No installations for a rehearsal with Python 3.11 or 3.12.** Run `python app.py --rehearse --open` or double-click Rehearsal.cmd in the repository root. The latter uses port 8788. This mode holds sample data in memory, simulates reads and resets on exit. Its banner identifies the simulation. Use live mode for assessment.
 
 ## Try the demo
 
@@ -69,9 +69,9 @@ python -m unittest -v
 docker compose exec app python crud.py
 ```
 
-The first command runs dependency-free tests. The second runs a real create, read, update and delete cycle on each store using isolated probe keys. It also replays the normal seed and clears static listing caches. Run before the demo. For the Windows live launcher, from Finale in PowerShell use `.\LocalRuntime\python\python.exe .\Masar\windows.py --crud` while the regular demo is stopped.
+The first command runs dependency-free tests. The second runs a real create, read, update and delete cycle on each store using isolated probe keys. It also replays the normal seed and clears static listing caches. Run before the demo. For the Windows live launcher, from the repository root in PowerShell use `& ".\Start Live.cmd" --crud` while the regular demo is stopped.
 
-For three Cassandra nodes, stop the single-node stack first. Windows users with the supplied local runtime can launch **Start Cluster.cmd**. For Docker use a distinct project and its own volumes.
+For three Cassandra nodes, stop the single-node stack first. Windows users can launch **Start Cluster.cmd**. For Docker use a distinct project and its own volumes.
 
 ```sh
 docker compose -p masar3 -f compose.yaml -f cluster.yaml up --build -d

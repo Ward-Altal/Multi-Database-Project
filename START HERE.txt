@@ -1,35 +1,22 @@
 MASAR  |  PALESTINE HERITAGE TOURISM
 
-1. Double-click Start Live.cmd. Allow 1–2 minutes. Your browser opens at http://127.0.0.1:8787.
-   Choose Sign in, then Use demo visitor · Sara. Open Behind the page.
-   Press Enter in the launcher window when finished. Keep only one live launcher running.
-   Rehearsal.cmd uses memory only. Use it for practice if you want to preserve the live baseline.
+1. Windows 10/11 x64: extract the entire GitHub ZIP to a short writable folder.
+   Keep the Masar subfolder beside the launchers. Double-click Start Live.cmd.
+   First use downloads about 895 MB, including Python, Java and four database servers.
+   Allow at least 4 GB of disk space. You do not need Docker.
 
-2. Open Masar.pdf for the presentation. The eight fields under Name and Role are blank.
-   Use a desktop PDF reader, click above each line, type the team details and save.
-   The Presentation guide.html file has speaking times, the live walkthrough and Q&A.
+2. Leave the window open until the browser opens http://127.0.0.1:8787.
+   Choose Sign in, then Use demo visitor - Sara. Open Behind the page.
+   Press Enter in the terminal when finished. Wait until it closes before starting again.
+   Subsequent runs reuse LocalRuntime. This folder holds your local data. Do not upload it.
 
-3. For the bonus, Start Cluster.cmd runs three Cassandra processes with the same web app.
-   Test Cluster.cmd runs a separate automated check, stops its third Cassandra node,
-   compares the before and after reads, then shuts down its processes. Allow several minutes.
-   Close the regular demo before either cluster option.
+3. Rehearsal.cmd starts an in-memory practice session on port 8788.
+   It downloads only Python if necessary and resets its data on exit.
+   For your presentation use Start Live.cmd.
 
-4. The local Git repository is in Masar. See Masar/README.md for Docker setup and tests.
-   Masar.bundle is a portable Git copy. It is embedded in Masar.pdf as a file attachment.
-   To extract the Git history, save the attachment and run git clone Masar.bundle MasarCopy.
-   Some browser PDF viewers block file links or hide attachments. Use a desktop reader.
-   Masar-source.zip is a lightweight source copy with the Docker files. It excludes local runtimes.
+4. Start Cluster.cmd is the optional three-node Cassandra demo.
+   Test Cluster.cmd checks the site with three nodes and then with two.
+   Keep the other launchers closed. Allow extra time for startup.
 
-5. Before submitting, use a hosted repository link if the course requires an online URL.
-   Create an empty GitHub repository, open PowerShell inside Masar and run
-       git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git
-       git push -u origin main
-   Make sure the instructor can access the repo. Double-click Update repository.cmd and paste
-   the real HTTPS address. It writes Masar - submission.pdf with a clickable web link.
-   This step keeps your original PDF and removes the offline bundle from the new copy.
-   Check that the team fields and link work in the new copy. No repository was uploaded.
-
-LocalRuntime is only for this Windows computer. Keep it next to Masar. Do not publish it.
-This local classroom environment uses sample data and loopback-only database services.
-Use test accounts only. For the live launcher, logs are in LocalRuntime/state.
-If the app is already running, return to its browser tab and launcher instead of starting it twice.
+5. See README.md for instructions, Masar/WINDOWS.md for troubleshooting,
+   and Masar/DEMO.md for the timed presentation guide and Q&A.

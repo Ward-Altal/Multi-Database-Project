@@ -1,0 +1,96 @@
+{
+  "archives": {
+    "python": {
+      "url": "https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip",
+      "bytes": 11133606,
+      "sha256": "4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a63025a3c3"
+    },
+    "java8": {
+      "url": "https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u472-b08/OpenJDK8U-jre_x64_windows_hotspot_8u472b08.zip",
+      "bytes": 40655369,
+      "sha256": "598b8eb9bd299e6d569085793a90ff87a84738221d50c994e82aca35c49b117d"
+    },
+    "java17": {
+      "url": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.17%2B10/OpenJDK17U-jre_x64_windows_hotspot_17.0.17_10.zip",
+      "bytes": 43740928,
+      "sha256": "bd17db1cc08b3a8a98cedc7b8b8a203f683793be65a9ffbe4ceaacde71fc2b6b"
+    },
+    "cassandra": {
+      "url": "https://archive.apache.org/dist/cassandra/3.11.19/apache-cassandra-3.11.19-bin.tar.gz",
+      "bytes": 32617162,
+      "sha256": "672409d3804cdde9c27b4c7e9daf90fdc7324ac6db8f2608e225f2b00cd45534"
+    },
+    "redis": {
+      "url": "https://github.com/tporadowski/redis/releases/download/v5.0.14.1/Redis-x64-5.0.14.1.zip",
+      "bytes": 12617669,
+      "sha256": "018ea18a35876383cbb5f4cd0258adfc87747cf9d619bce1cf73a2e36f720ccf"
+    },
+    "mongo": {
+      "url": "https://fastdl.mongodb.org/windows/mongodb-windows-x86_64-7.0.28.zip",
+      "bytes": 629395200,
+      "sha256": "79cd124714a0003f1d6109825bf5769a901ec03578bedd7845aede42da2801e0"
+    },
+    "neo": {
+      "url": "https://dist.neo4j.org/neo4j-community-5.26.20-windows.zip",
+      "bytes": 122507290,
+      "sha256": "4de3f11180d76700b43ef787e2c15fac1548e8eec0a2f5de372adb226580c837"
+    }
+  },
+  "wheels": {
+    "cassandra_driver": {
+      "url": "https://files.pythonhosted.org/packages/4d/49/89dcb4f4522b5c72fbd7216cae6e23bf26586728be13fb13685ea4ee1149/cassandra_driver-3.29.2-cp312-cp312-win_amd64.whl",
+      "bytes": 348681,
+      "sha256": "6c74610f56a4c53863a5d44a2af9c6c3405da19d51966fabd85d7f927d5c6abc"
+    },
+    "click": {
+      "url": "https://files.pythonhosted.org/packages/7e/d4/7ebdbd03970677812aac39c869717059dbb71a4cfc033ca6e5221787892c/click-8.1.8-py3-none-any.whl",
+      "bytes": 98188,
+      "sha256": "63c132bbbed01578a06712a2d1f497bb62d9c1c0d329b7903a866228027263b2"
+    },
+    "colorama": {
+      "url": "https://files.pythonhosted.org/packages/d1/d6/3965ed04c63042e047cb6a3e6ed1a63a35087b6a609aa3a15ed8ac56c221/colorama-0.4.6-py2.py3-none-any.whl",
+      "bytes": 25335,
+      "sha256": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6"
+    },
+    "dnspython": {
+      "url": "https://files.pythonhosted.org/packages/68/1b/e0a87d256e40e8c888847551b20a017a6b98139178505dc7ffb96f04e954/dnspython-2.7.0-py3-none-any.whl",
+      "bytes": 313632,
+      "sha256": "b4c34b7d10b51bcc3a5071e7b8dee77939f1e878477eeecc965e9835f63c6c86"
+    },
+    "geomet": {
+      "url": "https://files.pythonhosted.org/packages/c9/81/156ca48f950f833ddc392f8e3677ca50a18cb9d5db38ccb4ecea55a9303f/geomet-0.2.1.post1-py3-none-any.whl",
+      "bytes": 18462,
+      "sha256": "a41a1e336b381416d6cbed7f1745c848e91defaa4d4c1bdc1312732e46ffad2b"
+    },
+    "neo4j": {
+      "url": "https://files.pythonhosted.org/packages/6a/57/94225fe5e9dabdc0ff60c88cbfcedf11277f4b34e7ab1373d3e62dbdd207/neo4j-5.28.1-py3-none-any.whl",
+      "bytes": 312258,
+      "sha256": "6755ef9e5f4e14b403aef1138fb6315b120631a0075c138b5ddb2a06b87b09fd"
+    },
+    "pyasyncore": {
+      "url": "https://files.pythonhosted.org/packages/1f/ab/b10cee56269ae150763f3f83b3e9305a11f42f50b3dcd58eeb8f7988f0bb/pyasyncore-1.0.5-py3-none-any.whl",
+      "bytes": 10237,
+      "sha256": "269bbc5252671827387636822841a1fb721ec6e858b23a3e12cf92eb1f97da2a"
+    },
+    "pymongo": {
+      "url": "https://files.pythonhosted.org/packages/96/8a/604fab1e1f45deb0dc19e06053369e7db44e3d1359a39e0fe376bdb95b41/pymongo-4.11.3-cp312-cp312-win_amd64.whl",
+      "bytes": 882290,
+      "sha256": "c4673d8ef0c8ef712491a750adf64f7998202a82abd72be5be749749275b3edb"
+    },
+    "pytz": {
+      "url": "https://files.pythonhosted.org/packages/81/c4/34e93fe5f5429d7570ec1fa436f1986fb1f00c3e0f43a589fe2bbcd22c3f/pytz-2025.2-py2.py3-none-any.whl",
+      "bytes": 509225,
+      "sha256": "5ddf76296dd8c44c26eb8f4b6f35488f3ccbf6fbbd7adee0b7262d43f0ec2f00"
+    },
+    "redis": {
+      "url": "https://files.pythonhosted.org/packages/3c/5f/fa26b9b2672cbe30e07d9a5bdf39cf16e3b80b42916757c5f92bca88e4ba/redis-5.2.1-py3-none-any.whl",
+      "bytes": 261502,
+      "sha256": "ee7e1056b9aea0f04c6c2ed59452947f34c4940ee025f5dd83e6a6418b6989e4"
+    },
+    "six": {
+      "url": "https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl",
+      "bytes": 11050,
+      "sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"
+    }
+  }
+}

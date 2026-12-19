@@ -7,3 +7,9 @@ __pycache__/
 .venv/
 .env
 *.log
+
+# Local handoff copies and PDF editing utilities
+/Masar.bundle
+/Masar-source.zip
+/Update repository.cmd
+/Update repository.py
