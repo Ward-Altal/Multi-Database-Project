@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masar presentation guide</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:5rem}
+body{margin:0;color:#173d33;background:#fcfaf3;font:18px/1.55 'Segoe UI',Arial,sans-serif}
+nav{position:sticky;top:0;background:#133f34;z-index:1}
+nav div{max-width:930px;margin:auto;display:flex;align-items:center;gap:1.6em;padding:14px 28px;overflow:auto}
+nav a{color:#fff;text-decoration:none;font-weight:600;white-space:nowrap}nav a:hover,nav a:focus{color:#ffca80;text-decoration:underline}
+main{max-width:930px;margin:0 auto 75px;padding:0 28px}section{padding:20px 0 34px;border-bottom:1px solid #b5c7b9}
+h1,h2{font:normal 41px/1.15 Georgia,serif;margin:24px 0 14px}h1{font-size:50px}h3{font-size:1.14em;line-height:1.3;color:#a0341b;margin:1.5em 0 .35em}
+p{margin:.55em 0 .9em}a,strong{color:#8a321c}code{font-size:.91em;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;margin:1.4em 0}th{background:#143d34;color:white}td,th{text-align:left;padding:9px 12px;border:1px solid #c3d2c4}
+ol,ul{padding-left:1.35em}li{margin-bottom:.6em}li::marker{color:#98391f;font-weight:600}
+@media screen and (max-width:630px){body{font-size:16px}nav div{gap:14px;font-size:14px;padding:13px 14px}main{padding:0 16px}h1{font-size:37px}h2{font-size:29px}td,th{padding:6px 4px;font-size:13px}td:last-child{max-width:75px}}
+@page{size:A4;margin:16mm 17mm}
+@media print{body{background:white;font:11pt/1.32 Arial,sans-serif;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+nav{display:none}main{padding:0;margin:0}section{break-before:page;border:none;padding:0}section:first-child{break-before:auto}
+h1{font-size:28pt}h2{font-size:21pt;margin:0 0 10pt}h3{font-size:13pt;margin:12pt 0 5pt}p{margin:5pt 0 8pt}
+h2,h3{break-after:avoid}p,li{break-inside:avoid}#overview h2,#qa h2:not(:first-child){margin-top:22pt}
+#ward,#qa{font-size:10.5pt}#qa h2{font-size:19pt}#ward h3{margin:10pt 0 3pt}ol,ul{margin:.5em 0}}
+</style></head>
+<body><nav aria-label="Jump to presenter"><div><a href="#overview">Overview</a><a href="#laith">Laith</a><a href="#maram">Maram</a><a href="#doha">Doha</a><a href="#ward">Ward</a><a href="#qa">Q&A</a></div></nav>
+<main><section id="overview"><h1>Masar presentation guide</h1>
+<p><strong>20 minutes, followed by Q&amp;A.</strong> Each presenter has five slides and five minutes. The times beside each slide show elapsed time from the beginning of the talk. Use the PDF bookmarks to jump to a presenter.</p>
+<table>
+<thead>
+<tr>
+<th>Presenter</th>
+<th>Responsibility</th>
+<th>Slides</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Laith</td>
+<td>MongoDB</td>
+<td>1–5</td>
+<td>0:00–5:00</td>
+</tr>
+<tr>
+<td>Maram</td>
+<td>Redis &amp; Cassandra</td>
+<td>6–10</td>
+<td>5:00–10:00</td>
+</tr>
+<tr>
+<td>Doha</td>
+<td>Neo4j</td>
+<td>11–15</td>
+<td>10:00–15:00</td>
+</tr>
+<tr>
+<td>Ward</td>
+<td>Integration &amp; Prototype</td>
+<td>16–20</td>
+<td>15:00–20:00</td>
+</tr>
+</tbody></table>
+<h2>Before class</h2>
+<ol>
+<li><strong>Ward</strong> should run <strong>Start Live.cmd</strong> once before presentation day. On the day, start it at least five minutes early. Keep the terminal open. Use the standard live demo for the talk. The optional cluster has a separate launcher.</li>
+<li>Open <a href="http://127.0.0.1:8787/#site/s02">Hisham’s Palace</a>. Check that <strong>Behind the page</strong> says <strong>4 live databases</strong>. Note the visit total, number of reviews and average rating. The original sample has 110 visits and two site reviews averaging 4.50. Earlier practice bookings can change these figures.</li>
+<li>Keep the browser ready behind the slides. <strong>Laith</strong> will ask the opening question. <strong>Maram</strong> will explain the counters. <strong>Doha</strong> will show what Sara can discover. <strong>Ward</strong> will answer the question in the live demo.</li>
+<li>Rehearse the three handoffs. If time runs short, skip the optional browser steps and return to slide 20 by 19:35.</li>
+</ol>
+<p><a href="https://github.com/Ward-Altal/Multi-Database-Project/blob/main/Masar.pdf">Open the slides on GitHub</a> · <a href="https://github.com/Ward-Altal/Multi-Database-Project">Project and setup instructions</a></p>
+</section>
+<section id="laith"><h2>Laith · MongoDB · Slides 1–5</h2>
+<h3>1. Masar (0:00–0:35)</h3>
+<p>“Imagine Sara opens Hisham’s Palace twice but takes only one tour. How many visits should the municipality count?” Give the audience a moment. Introduce Masar as a Palestinian heritage tourism platform. Name the four presenters and explain that Ward will test the answer live.</p>
+<h3>2. A day in Jericho (0:35–1:20)</h3>
+<p>Point to the palace listing. Sara wants a guide, a nearby attraction and a guesthouse. The municipality wants to know which places people visited and how satisfied they were. Explain why opening a page, requesting a booking and completing a tour are three different events.</p>
+<h3>3. MongoDB documents (1:20–2:30)</h3>
+<p>Start with Sara’s profile. It holds lists of languages and interests. Providers store services and photo metadata. Compare the two booking examples on the slide. A tour needs a guide and site, while a stay needs a guesthouse and checkout date. Both use the same collection and status rules. PostgreSQL could simplify transactions across tables. We chose documents to keep the fields needed for each booking together.</p>
+<h3>4. Booking status (2:30–3:45)</h3>
+<p>Follow one booking through requested, confirmed and completed. A visitor can also cancel before completion. Point at the filter in the update. “What happens if I double-click Complete?” MongoDB checks the ID and current status in one atomic document update. The first request changes the status. A second request cannot match that confirmed state again. Two separate bookings still have different IDs.</p>
+<h3>5. Review query and indexes (3:45–5:00)</h3>
+<p>The booking owner can review a completed tour’s site and guide separately. The unique booking and review type index blocks a second review of the same type. A second index orders reviews by kind, target, rating and ID. Explain how <code>$facet</code> returns up to four top reviews and a count of all matches. Counting still requires processing the matches, and each new review updates the indexes.</p>
+<p><strong>Hand off to Maram.</strong> “We know what a completed booking means. Maram, what changes when Sara simply refreshes the page?”</p>
+</section>
+<section id="maram"><h2>Maram · Redis &amp; Cassandra · Slides 6–10</h2>
+<h3>6. Sessions and cached listings (5:00–5:55)</h3>
+<p>Redis keeps the login active for 30 minutes after the last session activity. A Lua script checks that the session still exists before renewing it. A cache miss sends Python to MongoDB. A hit saves that listing read. The site lasts about five minutes and tours about two. A small random delay spreads out expirations. Longer lifetimes save reads but can keep old prices visible longer.</p>
+<h3>7. Where page views come from (5:55–7:05)</h3>
+<p>“The views come from successful requests for the site page, including repeat requests. We start with sample visits, but we collect page views as people use Masar.” For site <code>s02</code>, <code>ZINCRBY</code> adds one to its score in the daily sorted set. <code>ZUNIONSTORE</code> adds the available scores for today and the previous six dates. <code>ZREVRANGE</code> returns the top five. Repeated views by one person count separately. The Windows demo loses these rankings on restart. Redis gives us sorted sets that Memcached lacks.</p>
+<h3>8. Cassandra partitions (7:05–8:15)</h3>
+<p>A completed tour creates one event. The site page reads <code>visits_by_site</code> using site and month. The dashboard reads <code>visits_by_month</code> for each month and groups the results in Python. Never add the totals of both tables together. They store two copies of the same events. Separate partitions make each read predictable but increase storage and writes. A busy month could eventually need smaller date ranges. The scores table groups ratings by review type and target.</p>
+<h3>9. Interpreting the sample (8:15–9:05)</h3>
+<p>We combined 1,125 simulated 2025 visits, 17 graph visits and three completed tours. The Church of the Nativity leads with 186 visits. Autumn has 346, seven more than spring. The busiest date had 13 visits. Only 1,128 events have known booking dates, so only those contribute to the 12-day average. This is classroom data and cannot establish real tourism demand.</p>
+<h3>10. Three Cassandra nodes (9:05–10:00)</h3>
+<p>The optional lab runs three replicas on one PC. Two replies form a quorum. During a split, the isolated replica cannot satisfy a quorum request. That illustrates the availability cost in CAP. PACELC also asks what happens in normal operation. Waiting for two replies can add latency compared with reading from one. The lab survived a stopped process, but a laptop failure would take down all three.</p>
+<p><strong>Hand off to Doha.</strong> “We can measure visits now. Doha, how do we help Sara decide where to go next?”</p>
+</section>
+<section id="doha"><h2>Doha · Neo4j · Slides 11–15</h2>
+<h3>11. The heritage network (10:00–10:55)</h3>
+<p>Use Jericho as the starting point. A site and a guesthouse both link to a city. A guide covers sites. Visitors have interests and a history of visits. Each person or place is a node and each named relationship is an edge. Embedding lists in separate documents would mean maintaining several copies of the connections. Neo4j lets us follow those connections directly.</p>
+<h3>12. Nearby sites (10:55–12:00)</h3>
+<p>Point at the site ID in the Cypher query. A uniqueness constraint gives Neo4j an indexed starting point. During setup, the loader compares coordinates and stores one NEAR relationship per pair under 20 km apart. The query can follow it both ways. It returns up to four places, nearest first. Our sample has two matches, 1.4 km and 1.5 km away. These are straight-line distances. For a much larger catalogue we would use a spatial index to narrow the candidate pairs.</p>
+<h3>13. Guide coverage (12:00–12:55)</h3>
+<p>Read the query from the site back to its guides. Four guides have a COVERS relationship to the palace. Use Omar Haddad as an example. His graph ID is <code>g03</code>. A tour document with that guide and site gives us the two-hour duration and price of 75 shekels per guest. Changing the price does not require a new graph relationship.</p>
+<h3>14. Recommendations for Sara (12:55–14:10)</h3>
+<p>Sara likes archaeology and history. The first part of the query ranks other visitors by the number of distinct interests they share with her and keeps up to 20. The next part follows their VISITED relationships. It excludes the current site and places Sara has seen. Nine distinct people in the sample group visited Sebastia, seven visited Nablus Old City and four visited Hebron Old City. One person can count only once per site. Ask why Tell es-Sultan is missing. It is nearby, but Sara has already visited it.</p>
+<h3>15. Updating the graph (14:10–15:00)</h3>
+<p>A request creates a BOOKED_TOUR_WITH relationship between the visitor and guide. Confirmation changes its status. Completing the tour adds a VISITED relationship. The booking ID doubles as the event ID, so replaying that completion with MERGE finds the same relationship. A completed stay links Sara to a guesthouse.</p>
+<p><strong>Hand off to Ward.</strong> “The same booking now appears in several databases. Ward, how do we bring their answers together on one page?”</p>
+</section>
+<section id="ward"><h2>Ward · Integration &amp; Prototype · Slides 16–20</h2>
+<h3>16. Architecture and shared IDs (15:00–15:35)</h3>
+<p>Follow the diagram from the browser to Python. Only the service talks to all four databases. Hisham’s Palace had the identifiers <code>1</code>, <code>s9</code> and <code>s02</code> in the original datasets. We matched the place and city, then mapped all three to <code>s02</code>. A shared ID lets a single request combine the correct records.</p>
+<h3>17. One site request (15:35–16:10)</h3>
+<p>“GET /api/site/s02 returns one response. Redis supplies cached listings. MongoDB fills any gaps and returns reviews and guesthouses. Neo4j supplies nearby sites and guides. Cassandra provides the visit total and average rating.” Point to the results. The cache can hit while the review count and visit total still change.</p>
+<h3>18. Partial failure (16:10–16:45)</h3>
+<p>Suppose MongoDB accepts the completion and Cassandra becomes unavailable. The dashboard may temporarily undercount. Startup replays completed tours with the same IDs to repair missed writes. No single transaction covers all four stores. In production, we would save pending events with the booking and have a worker retry failed deliveries.</p>
+<h3>19. Live demo (16:45–19:35)</h3>
+<ol>
+<li><strong>16:45–17:15</strong> Switch to the palace page. Note the baseline. Expand <strong>Behind the page</strong> and select <strong>Repeat query</strong>. Point to <strong>HIT</strong> and the unchanged visit count.</li>
+<li><strong>17:15–17:40</strong> Select <strong>Sign in</strong>, then <strong>Use demo visitor · Sara</strong>. Skip sign-in if Sara is already active. Show a nearby site and a recommendation.</li>
+<li><strong>17:40–18:20</strong> Select <strong>Book tour</strong>, keep today’s date and choose <strong>Send request</strong>. In <strong>My bookings</strong>, select <strong>Confirm</strong>, then <strong>Complete</strong>. Explain that the buttons simulate the provider and the end of the visit.</li>
+<li><strong>18:20–18:55</strong> Choose <strong>Review site</strong>, give five stars and enter “The mosaic walk helped me understand the palace.” Select <strong>Post review</strong>, then <strong>View site</strong>. The original sample changes from 110 to 111 visits. Three scores of 5, 4 and 5 average 4.67.</li>
+<li><strong>18:55–19:35</strong> Open <strong>Analytics</strong> and compare the visit ranking with page views. If time allows, request a one-night stay in Jericho and cancel it. Return to slide 20.</li>
+</ol>
+<p><strong>If the browser stalls</strong>, show the completed booking on slide 19 and explain the expected changes. If you use Rehearsal.cmd, tell the audience it uses temporary in-memory data.</p>
+<h3>20. Repository and questions (19:35–20:00)</h3>
+<p>Show the clickable GitHub link and README. Close with “Two page loads add two views. Completing one tour adds one visit. The review changes the rating.” Invite questions.</p>
+</section>
+<section id="qa"><h2>Questions for the whole team</h2>
+<p><strong>Why use four databases for a small project?</strong> A single database would be easier to operate. This course prototype lets us compare flexible documents, expiring keys, partitioned event reads and graph traversals in the same workflow.</p>
+<p><strong>Does a cache miss mean Redis failed?</strong> A miss means the requested value is absent. Python can fetch the listing from MongoDB. An actual Redis outage can interrupt page reads and sessions.</p>
+<p><strong>Can a cancelled booking receive a review?</strong> No. The server checks ownership, completion, the review target, written text and a rating from 1 through 5.</p>
+<p><strong>What stops duplicate visit counts?</strong> MongoDB checks the current status. Neo4j and Cassandra reuse the event ID on replay. Two genuinely different bookings can produce two visits by the same person.</p>
+<p><strong>Why exclude missing lead times?</strong> A zero would imply a same-day booking. Those 17 events have unknown booking dates. We still count the visits.</p>
+<p><strong>Why keep two Cassandra tables?</strong> Each supports a different partition lookup. MongoDB aggregation would work at this sample size, but separate tables let us study how read patterns affect storage as event volume grows.</p>
+<p><strong>What happens to Redis after a Windows demo restart?</strong> The launcher disables persistence for Redis. Sessions and view rankings start over. The first site request begins recording views again. Completed bookings remain in MongoDB.</p>
+<p><strong>What can safely lag?</strong> Recommendations and dashboard figures can briefly lag a booking. A second status change must check the current booking in MongoDB.</p>
+<p><strong>What would production need?</strong> Provider permissions, inventory checks, payment handling, monitoring, reliable retries and replicas on separate hosts. The demo lets a visitor simulate provider actions and does not collect payments.</p>
+<h2>Where to find the implementation</h2>
+<ul>
+<li><strong>Laith</strong> can show the booking and review rules in <a href="https://github.com/Ward-Altal/Multi-Database-Project/blob/main/Masar/app.py">app.py</a> and the indexes and aggregation in <a href="https://github.com/Ward-Altal/Multi-Database-Project/blob/main/Masar/stores.py">stores.py</a>.</li>
+<li><strong>Maram</strong> can show the page counters in <a href="https://github.com/Ward-Altal/Multi-Database-Project/blob/main/Masar/redis_store.py">redis_store.py</a> and the partition keys in <a href="https://github.com/Ward-Altal/Multi-Database-Project/blob/main/Masar/wide.py">wide.py</a>.</li>
+<li><strong>Doha</strong> can show the recommendation query and graph updates in <a href="https://github.com/Ward-Altal/Multi-Database-Project/blob/main/Masar/graph.py">graph.py</a>.</li>
+<li><strong>Ward</strong> can show the ID mapping in <a href="https://github.com/Ward-Altal/Multi-Database-Project/blob/main/Masar/catalog.py">catalog.py</a>, the site_page function in <a href="https://github.com/Ward-Altal/Multi-Database-Project/blob/main/Masar/app.py">app.py</a> and the <a href="https://github.com/Ward-Altal/Multi-Database-Project/blob/main/Masar/VERIFICATION.md">test results</a>.</li>
+</ul>
+</section></main>
+</body></html>

@@ -67,7 +67,15 @@ Use sample data only. The classroom databases run locally without authentication
 | **Start Cluster.cmd** | Demonstrate three local Cassandra nodes. Stop the regular live demo first and allow extra time and memory. |
 | **Test Cluster.cmd** | Check the site before and after stopping one Cassandra node. Close the other launchers first. |
 
-[Timed demo guide](Masar/DEMO.md) · [Architecture, queries and tests](Masar/README.md)
+## Team presentation
+
+The [20-slide presentation](Masar.pdf) gives each student five minutes. Laith opens with MongoDB, Maram covers Redis and Cassandra, Doha presents Neo4j, and Ward demonstrates the integrated app.
+
+- [Printable guide](Presentation%20guide.pdf) includes one page per speaker and a shared Q&A page.
+- [Interactive guide](Presentation%20guide.html) lets you jump to your section. After extracting the project ZIP, open **Presentation guide.html** in your browser.
+- [Speaking notes on GitHub](Masar/DEMO.md) include the timed demo steps and presenter handoffs.
+
+[Architecture, queries and tests](Masar/README.md)
 
 ## Other platforms or Docker
 
