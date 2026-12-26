@@ -25,23 +25,75 @@ import config
 WEB = Path(__file__).parent / "web"
 TRANSITIONS = {"requested": ["confirmed", "cancelled"], "confirmed": ["completed", "cancelled"]}
 LOCK = threading.RLock()
+INTERESTS = ["History", "Photography", "Hiking", "Food", "Religious", "Archaeology", "Architecture"]
+LANGUAGES = ["Arabic", "English", "French", "German", "Spanish"]
 
 
-def digest(password, salt):
-    return hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(salt), 300000).hex()
+def site_page(db, sid, uid):
+    """Build one site response. sid identifies the site and uid identifies the visitor."""
+    start = time.perf_counter()
+
+    # Redis checks each listing. A miss calls the matching MongoDB loader.
+    def load_site():
+        return db.get("sites", sid)
+
+    def load_tours():
+        tours = db.find("tours", site=sid)
+        return sorted(tours, key=lambda tour: tour["price"])
+
+    site, site_cache = db.cached(sid, "site", load_site)
+    if not site:
+        raise ValueError("Unknown site.")
+    tours, tour_cache = db.cached(sid, "tours", load_tours)
+
+    # Neo4j finds nearby sites, guides and personalized recommendations.
+    network = db.related(sid, uid)
+
+    # MongoDB supplies written reviews, authors and guesthouses.
+    reviews = db.summary(sid)
+    for review in reviews["top"]:
+        author = db.get("visitors", review["visitor"])
+        review["name"] = author["name"]
+    houses = db.find("houses", city=site["city"])
+
+    # Cassandra supplies visit events and rating averages.
+    metrics = stats(db.events(sid))
+    ratings = db.averages("site", [sid])
+    metrics["rating"] = ratings[sid]
+
+    # Redis counts this page view. Only completing a tour adds a visit.
+    db.view(sid)
+    elapsed_ms = (time.perf_counter() - start) * 1000
+    return dict(
+        site=site, tours=tours, houses=houses, network=network,
+        reviews=reviews, metrics=metrics,
+        cache=dict(site=site_cache, tours=tour_cache),
+        ms=round(elapsed_ms, 1), live=db.live,
+        replication=config.CASSANDRA_RF if db.live else None,
+        consistency=config.CASSANDRA_CL if db.live else None,
+    )
 
 
 def stats(events):
-    leads = [e["lead"] for e in events if e.get("lead") is not None]
-    return dict(visits=len(events), lead=round(mean(leads), 1) if leads else None, known=len(leads))
+    leads = [event["lead"] for event in events if event.get("lead") is not None]
+    average = round(mean(leads), 1) if leads else None
+    return dict(visits=len(events), lead=average, known=len(leads))
 
 
 def analytics(db):
     events = db.events()
-    daily = Counter(date.fromisoformat(e["day"]) for e in events)
-    monthly = Counter(e["day"][:7] for e in events)
-    counts = Counter(e["site"] for e in events)
-    seasons = Counter(SEASONS[int(e["day"][5:7])] for e in events)
+    daily = Counter()
+    monthly = Counter()
+    counts = Counter()
+    seasons = Counter()
+    for event in events:
+        day = date.fromisoformat(event["day"])
+        daily[day] += 1
+        monthly[event["day"][:7]] += 1
+        counts[event["site"]] += 1
+        seasons[SEASONS[day.month]] += 1
+
+    guide_ids = [guide["id"] for guide in db.find("guides")]
     return dict(
         **stats(events),
         top=rank_top(counts, 15),
@@ -51,158 +103,170 @@ def analytics(db):
         months=sorted(monthly.items()),
         hot=db.hot(),
         sites=db.averages("site", counts),
-        guides=db.averages("guide", [g["id"] for g in db.find("guides")]),
+        guides=db.averages("guide", guide_ids),
     )
 
 
-def site_page(db, sid, uid):
-    start = time.perf_counter()
-    site, hit = db.cached(sid, "site", lambda: db.get("sites", sid))
-    if not site:
-        raise ValueError("Unknown site.")
-    tours, listing = db.cached(
-        sid, "tours", lambda: sorted(db.find("tours", site=sid), key=lambda t: t["price"])
+def create_booking(db, uid, data):
+    start = date.fromisoformat(data["start"])
+    if start < date.today():
+        raise ValueError("Choose today or a future date.")
+    booking = dict(
+        id=secrets.token_hex(8),
+        visitor=uid,
+        status="requested",
+        booked=str(date.today()),
+        start=str(start),
+        created=time.time(),
     )
-    network = db.related(sid, uid)
-    reviews = db.summary(sid)
-    for r in reviews["top"]:
-        r["name"] = db.get("visitors", r["visitor"])["name"]
-    houses = db.find("houses", city=site["city"])
-    metrics = stats(db.events(sid))
-    metrics["rating"] = db.averages("site", [sid])[sid]
-    db.view(sid)
-    return dict(
-        site=site,
-        tours=tours,
-        houses=houses,
-        network=network,
-        reviews=reviews,
-        metrics=metrics,
-        replication=config.CASSANDRA_RF if db.live else None,
-        consistency=config.CASSANDRA_CL if db.live else None,
-        cache=dict(site=hit, tours=listing),
-        ms=round(1000 * (time.perf_counter() - start), 1),
-        live=db.live,
+    if data["kind"] == "tour":
+        tour = db.get("tours", data["item"])
+        if not tour:
+            raise ValueError("Unknown tour.")
+        booking.update(tour=tour["id"], guide=tour["guide"], site=tour["site"])
+    elif data["kind"] == "house":
+        end = date.fromisoformat(data["end"])
+        if end <= start or not db.get("houses", data["item"]):
+            raise ValueError("Select a guesthouse and at least one night.")
+        booking.update(house=data["item"], end=str(end))
+    else:
+        raise ValueError("Unknown booking type.")
+    db.add("bookings", booking)
+    return booking
+
+
+def add_review(db, uid, booking, data):
+    kind = data["kind"]
+    score = data["rating"]
+    body = data["text"].strip()
+    if booking["status"] != "completed" or kind not in ("guide", "site", "house") or kind not in booking:
+        raise ValueError("Only completed services can be reviewed.")
+    if type(score) != int or not 1 <= score <= 5 or not 1 <= len(body) <= 500:
+        raise ValueError("Choose 1–5 stars and write a short review.")
+
+    review = dict(
+        id=booking["id"] + "-" + kind,
+        booking=booking["id"], visitor=uid,
+        kind=kind, target=booking[kind], rating=score, text=body,
     )
+    db.add("reviews", review)
+    return review
+
+
+def action(db, uid, op, x):
+    """Check ownership before changing a booking or reviewing it."""
+    if not uid:
+        raise PermissionError("Please sign in first.")
+    if op == "book":
+        return create_booking(db, uid, x)
+
+    booking = db.get("bookings", x["id"])
+    if not booking or booking["visitor"] != uid:
+        raise ValueError("Booking unavailable.")
+
+    if op == "status":
+        new_status = x["status"]
+        allowed = TRANSITIONS.get(booking["status"], [])
+        if new_status not in allowed:
+            raise ValueError("Invalid status change.")
+        # Live.transition updates MongoDB, then Neo4j and any new Cassandra visit.
+        db.transition(booking, new_status)
+        return dict(booking, status=new_status)
+
+    if op == "review":
+        return add_review(db, uid, booking, x)
+    raise ValueError("Unknown action.")
+
+
+def my_bookings(db, uid):
+    bookings = db.find("bookings", visitor=uid)
+    bookings.sort(key=lambda booking: booking.get("created", 0), reverse=True)
+    for booking in bookings:
+        if "tour" in booking:
+            item = db.get("tours", booking["tour"])
+        else:
+            item = db.get("houses", booking["house"])
+        booking["label"] = item["name"]
+        booking["reviews"] = db.find("reviews", booking=booking["id"])
+    return bookings
+
+
+def digest(password, salt):
+    return hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(salt), 300000).hex()
 
 
 def public(v):
-    return {k: v[k] for k in ("id", "name", "email", "languages", "interests")} if v else None
+    if not v:
+        return None
+    fields = ("id", "name", "email", "languages", "interests")
+    return {field: v[field] for field in fields}
+
+
+def signup(db, data, email, password):
+    name = data["name"].strip()
+    if (
+        not 1 <= len(name) <= 60
+        or len(email) > 150
+        or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email)
+        or not 8 <= len(password) <= 128
+    ):
+        raise ValueError("Enter a name, a valid email and an 8–128 character password.")
+    interests = [item for item in INTERESTS if item in data["interests"]]
+    langs = [item for item in LANGUAGES if item in data["languages"]]
+    if not interests or not langs:
+        raise ValueError("Pick at least one interest and language.")
+    salt = secrets.token_hex(16)
+    uid = secrets.token_hex(12)
+    db.add(
+        "visitors",
+        dict(
+            id=uid,
+            name=name,
+            email=email,
+            salt=salt,
+            password=digest(password, salt),
+            interests=interests,
+            languages=langs,
+        ),
+    )
+    return uid
 
 
 def auth(db, op, x):
     if op == "demo":
         return "v1"
     email = x.get("email", "").strip().lower()
-    pw = x.get("password", "")
+    password = x.get("password", "")
     if op == "signup":
-        name = x["name"].strip()
-        if (
-            not 1 <= len(name) <= 60
-            or len(email) > 150
-            or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email)
-            or not 8 <= len(pw) <= 128
-        ):
-            raise ValueError("Enter a name, a valid email and an 8–128 character password.")
-        interests = [
-            i
-            for i in [
-                "History",
-                "Photography",
-                "Hiking",
-                "Food",
-                "Religious",
-                "Archaeology",
-                "Architecture",
-            ]
-            if i in x["interests"]
-        ]
-        langs = [
-            l for l in ["Arabic", "English", "French", "German", "Spanish"] if l in x["languages"]
-        ]
-        if not interests or not langs:
-            raise ValueError("Pick at least one interest and language.")
-        salt = secrets.token_hex(16)
-        uid = secrets.token_hex(12)
-        db.add(
-            "visitors",
-            dict(
-                id=uid,
-                name=name,
-                email=email,
-                salt=salt,
-                password=digest(pw, salt),
-                interests=interests,
-                languages=langs,
-            ),
-        )
-        return uid
+        return signup(db, x, email, password)
+
     matches = db.find("visitors", email=email)
-    if (
-        not matches
-        or "salt" not in matches[0]
-        or not hmac.compare_digest(matches[0]["password"], digest(pw, matches[0]["salt"]))
-    ):
+    if not matches or "salt" not in matches[0]:
         raise ValueError("Email or password did not match.")
-    return matches[0]["id"]
+    visitor = matches[0]
+    if not hmac.compare_digest(visitor["password"], digest(password, visitor["salt"])):
+        raise ValueError("Email or password did not match.")
+    return visitor["id"]
 
 
-def action(db, uid, op, x):
-    if not uid:
-        raise PermissionError("Please sign in first.")
-    if op == "book":
-        start = date.fromisoformat(x["start"])
-        if start < date.today():
-            raise ValueError("Choose today or a future date.")
-        b = dict(
-            id=secrets.token_hex(8),
-            visitor=uid,
-            status="requested",
-            booked=str(date.today()),
-            start=str(start),
-            created=time.time(),
+def read_page(db, uid, op):
+    """Map a GET operation to the data the browser needs."""
+    if op.startswith("site/"):
+        site_id = op.removeprefix("site/")
+        return site_page(db, site_id, uid)
+    if op == "analytics":
+        return analytics(db)
+    if op == "bookings" and uid:
+        return my_bookings(db, uid)
+    if op == "home":
+        return dict(
+            live=db.live,
+            me=public(db.get("visitors", uid)) if uid else None,
+            sites=sorted(db.find("sites"), key=lambda site: site["id"]),
+            guides=db.find("guides"),
+            today=str(date.today()),
         )
-        if x["kind"] == "tour":
-            tour = db.get("tours", x["item"])
-            if not tour:
-                raise ValueError("Unknown tour.")
-            b.update(tour=tour["id"], guide=tour["guide"], site=tour["site"])
-        elif x["kind"] == "house":
-            end = date.fromisoformat(x["end"])
-            if end <= start or not db.get("houses", x["item"]):
-                raise ValueError("Select a guesthouse and at least one night.")
-            b.update(house=x["item"], end=str(end))
-        else:
-            raise ValueError("Unknown booking type.")
-        db.add("bookings", b)
-        return b
-    b = db.get("bookings", x["id"])
-    if not b or b["visitor"] != uid:
-        raise ValueError("Booking unavailable.")
-    if op == "status":
-        new = x["status"]
-        if new not in TRANSITIONS.get(b["status"], []):
-            raise ValueError("Invalid status change.")
-        db.transition(b, new)
-        return dict(b, status=new)
-    if op == "review":
-        kind, score, body = x["kind"], x["rating"], x["text"].strip()
-        if b["status"] != "completed" or kind not in ["guide", "site", "house"] or kind not in b:
-            raise ValueError("Only completed services can be reviewed.")
-        if type(score) != int or not 1 <= score <= 5 or not 1 <= len(body) <= 500:
-            raise ValueError("Choose 1–5 stars and write a short review.")
-        r = dict(
-            id=b["id"] + "-" + kind,
-            booking=b["id"],
-            visitor=uid,
-            kind=kind,
-            target=b[kind],
-            rating=score,
-            text=body,
-        )
-        db.add("reviews", r)
-        return r
-    raise ValueError("Unknown action.")
+    raise PermissionError("Sign in to see your bookings.")
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -228,6 +292,22 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def read_form(self):
+        size = int(self.headers.get("Content-Length", 0))
+        if not 0 < size <= 8192 or self.headers.get_content_type() != "application/json":
+            raise ValueError("Expected JSON.")
+        data = json.loads(self.rfile.read(size))
+        if not isinstance(data, dict):
+            raise ValueError("Invalid input.")
+        for key, value in data.items():
+            if type(value) in (str, int):
+                continue
+            if key not in ("languages", "interests") or not isinstance(value, list):
+                raise ValueError("Invalid input.")
+            if not all(isinstance(item, str) for item in value):
+                raise ValueError("Invalid input.")
+        return data
+
     def handle_request(self):
         db = self.server.db
         path = urlsplit(self.path).path
@@ -244,64 +324,23 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(dict(live=db.live))
         if not path.startswith("/api/"):
             return self.send({}, 404)
-        op = path[5:]
-        c = SimpleCookie(self.headers.get("Cookie", ""))
-        token = c["masar"].value if "masar" in c else ""
-        x = {}
-        if self.command == "POST":
-            size = int(self.headers.get("Content-Length", 0))
-            if not 0 < size <= 8192 or self.headers.get_content_type() != "application/json":
-                raise ValueError("Expected JSON.")
-            x = json.loads(self.rfile.read(size))
-            if not isinstance(x, dict) or any(
-                type(v) not in (str, int, list)
-                or (
-                    isinstance(v, list)
-                    and (
-                        k not in ("languages", "interests")
-                        or not all(isinstance(y, str) for y in v)
-                    )
-                )
-                for k, v in x.items()
-            ):
-                raise ValueError("Invalid input.")
+        op = path.removeprefix("/api/")
+        cookies = SimpleCookie(self.headers.get("Cookie", ""))
+        token = cookies["masar"].value if "masar" in cookies else ""
+        data = self.read_form() if self.command == "POST" else {}
+
         with LOCK:
             uid = db.session(token)
-            if self.command == "POST":
-                if op in ("login", "demo", "signup", "logout"):
-                    next_uid = auth(db, op, x) if op != "logout" else None
-                    db.logout(token)
-                    return self.send(dict(ok=True), cookie=db.login(next_uid) if next_uid else "")
-                return self.send(action(db, uid, op, x))
-            if op == "home":
-                return self.send(
-                    dict(
-                        live=db.live,
-                        me=public(db.get("visitors", uid)) if uid else None,
-                        sites=sorted(db.find("sites"), key=lambda s: s["id"]),
-                        guides=db.find("guides"),
-                        today=str(date.today()),
-                    )
-                )
-            if op.startswith("site/"):
-                return self.send(site_page(db, op[5:], uid))
-            if op == "analytics":
-                return self.send(analytics(db))
-            if op == "bookings" and uid:
-                bookings = sorted(
-                    db.find("bookings", visitor=uid),
-                    key=lambda b: b.get("created", 0),
-                    reverse=True,
-                )
-                for b in bookings:
-                    b["label"] = (
-                        db.get("tours", b["tour"])["name"]
-                        if "tour" in b
-                        else db.get("houses", b["house"])["name"]
-                    )
-                    b["reviews"] = db.find("reviews", booking=b["id"])
-                return self.send(bookings)
-            raise PermissionError("Sign in to see your bookings.")
+            if self.command == "GET":
+                return self.send(read_page(db, uid, op))
+            if op == "logout":
+                db.logout(token)
+                return self.send({"ok": True}, cookie="")
+            if op in ("login", "demo", "signup"):
+                visitor_id = auth(db, op, data)
+                db.logout(token)
+                return self.send({"ok": True}, cookie=db.login(visitor_id))
+            return self.send(action(db, uid, op, data))
 
     def do_GET(self):
         try:
@@ -322,27 +361,23 @@ class Handler(BaseHTTPRequestHandler):
     do_POST = do_GET
 
 
-if __name__ == "__main__":
+def main():
     p = argparse.ArgumentParser()
     modes = p.add_mutually_exclusive_group(required=True)
     modes.add_argument("--live", action="store_true")
     modes.add_argument("--rehearse", action="store_true")
     p.add_argument("--open", action="store_true")
     p.add_argument("--port", type=int, default=8080)
-    a = p.parse_args()
-    print(
-        (
-            "Connecting to MongoDB, Neo4j, Cassandra and Redis..."
-            if a.live
-            else "Rehearsal in memory. Changes reset on exit."
-        ),
-        flush=True,
-    )
-    server = ThreadingHTTPServer((os.getenv("BIND", "127.0.0.1"), a.port), Handler)
-    server.db = Live() if a.live else Rehearsal()
-    url = f"http://127.0.0.1:{a.port}/"
+    args = p.parse_args()
+    if args.live:
+        print("Connecting to MongoDB, Neo4j, Cassandra and Redis...", flush=True)
+    else:
+        print("Rehearsal in memory. Changes reset on exit.", flush=True)
+    server = ThreadingHTTPServer((os.getenv("BIND", "127.0.0.1"), args.port), Handler)
+    server.db = Live() if args.live else Rehearsal()
+    url = f"http://127.0.0.1:{args.port}/"
     print("Masar is ready at " + url, flush=True)
-    if a.open:
+    if args.open:
         webbrowser.open(url)
     try:
         server.serve_forever()
@@ -350,5 +385,9 @@ if __name__ == "__main__":
         pass
     finally:
         server.server_close()
-        if a.live:
+        if args.live:
             server.db.close()
+
+
+if __name__ == "__main__":
+    main()
